@@ -23,12 +23,12 @@ public class Day_02 {
             if(currentInstruction == latestInstruction) {
                 result += MAXIMUM_DISTANCE;
             } else {
-                int index_of_latest = seq.indexOf(latestInstruction);
-                int index_of_current = seq.indexOf(currentInstruction);
-                if(index_of_current > index_of_latest) {
-                    result += index_of_current - index_of_latest;
+                int indexOfLatest = seq.indexOf(latestInstruction);
+                int indexOfCurrent = seq.indexOf(currentInstruction);
+                if( indexOfCurrent> indexOfLatest) {
+                    result += indexOfCurrent - indexOfLatest;
                 } else {
-                    result += MAXIMUM_DISTANCE - (index_of_latest - index_of_current);
+                    result += MAXIMUM_DISTANCE - indexOfLatest - indexOfCurrent;
                 }
                 latestInstruction = currentInstruction;
             }
