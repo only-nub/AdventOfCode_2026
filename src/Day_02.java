@@ -1,16 +1,16 @@
 import java.io.IOException;
+import java.util.Arrays;
 
 public class Day_02 {
-    String[] input_1;
-    String input_2;
+    Character[] input;
     static void main() throws IOException {
         Day_02 d = new Day_02();
         System.out.println(d.part_01());
         System.out.println(d.part_02());
     }
     Day_02() throws IOException {
-        this.input_1 = FileReader.readFileByRows("inputs/day_02.txt")[0].split("");
-        this.input_2 = FileReader.readFileByRows("inputs/day_02.txt")[0];
+        this.input = Arrays.stream(FileReader.readFileByRows("inputs/day_02.txt")[0].split(""))
+                    .map(a -> a.charAt(0)).toArray(Character[]::new);
     }
     int part_01(){
         int result = 0;
@@ -18,8 +18,8 @@ public class Day_02 {
         final int MAXIMUM_DISTANCE = 6;
         char currentInstruction;
         String seq = "roygbv";
-        for(String instruction : input_1){
-            currentInstruction = instruction.charAt(0);
+        for(Character c : input){
+            currentInstruction = c;
             if(currentInstruction == latestInstruction) {
                 result += MAXIMUM_DISTANCE;
             } else {
@@ -36,31 +36,21 @@ public class Day_02 {
         return result;
     }
     int part_02(){
-        int amount_of_r = 0;
-        int amount_of_v = 0;
-        int amount_of_b = 0;
-        int amount_of_g = 0;
-        int amount_of_y = 0;
-        int amount_of_o = 0;
-        char[] inputs = input_2.toCharArray();
-        for(char c : inputs){
-           switch(c){
-               case 'r' -> amount_of_r++;
-               case 'v' -> amount_of_v++;
-               case 'b' -> amount_of_b++;
-               case 'g' -> amount_of_g++;
-               case 'y' -> amount_of_y++;
-               case 'o' -> amount_of_o++;
-           }
-        }
-        StringBuilder newInput = new StringBuilder();
-        newInput.repeat("r", Math.max(0, amount_of_r));
-        newInput.repeat("v", Math.max(0, amount_of_v));
-        newInput.repeat("b", Math.max(0, amount_of_b));
-        newInput.repeat("g", Math.max(0, amount_of_g));
-        newInput.repeat("y", Math.max(0, amount_of_y));
-        newInput.repeat("o", Math.max(0, amount_of_o));
-        input_1 = newInput.toString().split("");
+        input = Arrays.stream(input)
+                .sorted((a, b) -> assignValueToChar(b) - assignValueToChar(a))
+                .toArray(Character[]::new);
         return part_01();
+    }
+
+    int assignValueToChar(char i){
+        return switch (i) {
+            case 'r' -> 10;
+            case 'v' -> 9;
+            case 'b' -> 8;
+            case 'g' -> 7;
+            case 'y' -> 6;
+            case 'o' -> 5;
+            default -> 0;
+        };
     }
 }
