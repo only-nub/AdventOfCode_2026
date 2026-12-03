@@ -4,6 +4,8 @@ import java.util.*;
 public class Day_03 {
     String[] input;
     List<Tuple<Integer, Integer>> positions = new ArrayList<>();
+    HashMap<Tuple<Integer, Integer>, Tuple<Integer,Integer>> positionsMap = new HashMap<>();
+
     static void main() throws IOException {
         Day_03 d = new Day_03();
         d.input = FileReader.readFileByRows("inputs/day_03.txt");
@@ -17,10 +19,12 @@ public class Day_03 {
             for(int j = 0; j < c.length; j++){
                 if(c[j] == '#'){
                     positions.add(new Tuple<>(j, i));
+                    positionsMap.put(new Tuple<>(j, i), null);
                 }
             }
         }
     }
+
     int part_01(){
         int result = 0;
         // We only consider each tuple as the top left corner to avoid duplicates.
@@ -30,11 +34,9 @@ public class Day_03 {
             for(Tuple<Integer, Integer> topRightCorner : candidates){
                 int sideLength = topRightCorner.first - topLeftCorner.first;
                 //Determine whether the candidate forms a square, by finding the other needed coordinates
-                Optional<Tuple<Integer, Integer>> bottomLeftCorner = positions.stream().filter(t -> Objects.equals(t.first, topLeftCorner.first) && t.second == topRightCorner.second + sideLength).findFirst();
-                if(bottomLeftCorner.isEmpty()) continue;
-                Optional<Tuple<Integer, Integer>> bottomRightCorner = positions.stream().filter(t -> Objects.equals(t.first, topRightCorner.first) && t.second == topRightCorner.second + sideLength).findFirst();
-                if(bottomRightCorner.isEmpty()) continue;
-                result += 1;
+                Tuple<Integer, Integer> expectedBottomLeftCorner = new Tuple<>(topLeftCorner.first, topRightCorner.second + sideLength);
+                Tuple<Integer, Integer> expectedBottomRightCorner = new Tuple<>(topRightCorner.first, topRightCorner.second + sideLength);
+                if(positionsMap.containsKey(expectedBottomLeftCorner) && positionsMap.containsKey(expectedBottomRightCorner)) result +=1;
             }
         }
         return result;
@@ -47,14 +49,10 @@ public class Day_03 {
             for(Tuple<Integer, Integer> topRightCorner : candidates){
                 int distanceX  = Math.abs(topLeftCorner.first - topRightCorner.first);
                 int distanceY = Math.abs(topLeftCorner.second - topRightCorner.second);
+                //All the expected corners are offset from each other by the same distances, just rotated
                 Tuple<Integer, Integer> expectedBottomRightCorner = new Tuple<>(topRightCorner.first - distanceY, topRightCorner.second + distanceX);
                 Tuple<Integer, Integer> expectedBottomLeftCorner = new Tuple<>(expectedBottomRightCorner.first - distanceX, expectedBottomRightCorner.second - distanceY);
-
-                Optional<Tuple<Integer, Integer>> bottomLeftCorner = positions.stream().filter(t -> Objects.equals(t.first, expectedBottomLeftCorner.first) && Objects.equals(t.second, expectedBottomLeftCorner.second)).findFirst();
-                Optional<Tuple<Integer, Integer>> bottomRightCorner = positions.stream().filter(t -> Objects.equals(t.first, expectedBottomRightCorner.first) && Objects.equals(t.second, expectedBottomRightCorner.second)).findFirst();
-
-                if(bottomLeftCorner.isEmpty() || bottomRightCorner.isEmpty()) continue;
-                result += 1;
+                if(positionsMap.containsKey(expectedBottomLeftCorner) && positionsMap.containsKey(expectedBottomRightCorner)) result +=1;
             }
         }
         return result;
