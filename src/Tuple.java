@@ -15,4 +15,8 @@ public class Tuple<E, F> {
         return Objects.equals(this.first, t.first)
                 && Objects.equals(this.second, t.second);
     }
+    @Override
+    public int hashCode() {
+        return Objects.hash(first, second);
+    }
 }
